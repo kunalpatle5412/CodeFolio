@@ -89,6 +89,16 @@ data/seed.json          Original sample seed data
 
 React Router renders the client pages. Express handles API calls and serves the SPA shell for direct navigation, including vanity profile URLs. The Express server also loads the published profile for public routes and injects server-rendered title and description tags.
 
-This repository does not include Vercel serverless-function configuration. A Vite static deployment alone can serve the frontend bundle, but it will not run the Express API, authentication, persistence, contact delivery, or server-side portfolio metadata. For the complete app, deploy the Node server on a Node-compatible host and configure MongoDB and environment secrets. If deploying the frontend on Vercel, configure it to call a separately hosted API and set the allowed origins accordingly.
+Vercel deployment configuration is included. The frontend is built into `dist`, and `api/[...path].js` exposes the Express API as a serverless function. Add these environment variables in the Vercel project settings before deploying:
+
+- `DATABASE_URL`: a reachable MongoDB connection string, such as a MongoDB Atlas URI.
+- `SESSION_SECRET`: a long, random secret used to sign session cookies.
+- `CLIENT_ORIGIN`: the production Vercel URL, such as `https://your-project.vercel.app`.
+- `PUBLIC_ORIGIN`: the canonical production URL used for metadata.
+- `APP_HOSTS`: optional comma-separated production/custom hostnames.
+
+The Vercel API intentionally requires MongoDB and a stable `SESSION_SECRET`; it does not use the local JSON file store because serverless filesystem writes are not persistent. Seed showcase profiles against the production database with `DATABASE_URL` set before using the demos. SMTP variables are also required for actual email delivery; otherwise messages are only queued locally, and serverless local queues are not persistent.
+
+Custom domains remain a simulation until DNS ownership, TLS, and production host routing are configured. For a long-running Node deployment instead of Vercel, use `npm run build` followed by `npm start` and configure the same database/session environment variables.
 
 The local file store is intended for development and single-process use; use MongoDB for a deployed multi-instance application. Custom domains are a simulation until DNS ownership, TLS, and production host routing are implemented.

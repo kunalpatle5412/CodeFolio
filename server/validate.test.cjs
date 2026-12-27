@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { isAppHost } = require('./hosts');
 const {
     assertUsername,
     cleanEmail,
@@ -51,4 +52,10 @@ test('host parsing normalizes domains and rejects app hosts', () => {
     assert.equal(parseHost(' https://Portfolio.Example.com:443/work '), 'portfolio.example.com');
     assert.throws(() => parseHost('localhost'), /domain/i);
     assert.equal(cleanEmail(' DEV@Example.com '), 'dev@example.com');
+});
+
+test('Vercel deployment hostnames are recognized as application hosts', () => {
+    assert.equal(isAppHost('codefolio.vercel.app'), true);
+    assert.equal(isAppHost('codefolio-preview-git.vercel.app'), true);
+    assert.equal(isAppHost('portfolio.example.com'), false);
 });

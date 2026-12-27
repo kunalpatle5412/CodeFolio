@@ -15,7 +15,8 @@ function hostOnly(value) {
 }
 
 function isAppHost(value) {
-  return appHostSet().has(hostOnly(value));
+  const host = hostOnly(value);
+  return appHostSet().has(host) || host === 'vercel.app' || host.endsWith('.vercel.app');
 }
 
 module.exports = { appHostSet, hostOnly, isAppHost };
